@@ -343,6 +343,7 @@ initImage:
   tag: "1.33.4"
   pullPolicy: IfNotPresent
   ## Resources for the init container that uses this image
+  ## The init-taiko container also uses these resources
   ##
   resources:
     requests:
@@ -581,6 +582,9 @@ execution:
   ## Extra flags to pass to the node
   ##
   extraFlags: []
+  ## Resources for the execution container
+  ## The init-snapshot container also uses these resources
+  ##
   resources: {}
 
   ## Readiness probe for the execution container
@@ -739,6 +743,9 @@ beacon:
   ## Extra flags to pass to the node
   ##
   extraFlags: []
+  ## Resources for the beacon container
+  ## The init-nimbus container also uses these resources
+  ##
   resources: {}
 
   ## Readiness probe for the beacon container

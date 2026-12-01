@@ -65,6 +65,10 @@ spec:
           imagePullPolicy: {{ .Values.image.imagePullPolicy }}
           securityContext:
             {{- toYaml .Values.global.initContainerSecurityContext | nindent 12 }}
+          {{- with .Values.execution.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           env:
             - name: POD_NAME
               valueFrom:
@@ -136,6 +140,10 @@ spec:
           image: nethermind.jfrog.io/angkor-oci-remote-dockerhub/curlimages/curl:7.88.1
           securityContext:
             {{- toYaml .Values.global.initContainerSecurityContext | nindent 12 }}
+          {{- with .Values.initImage.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command:
             - sh
             - -c
@@ -154,6 +162,10 @@ spec:
           imagePullPolicy: {{ .Values.image.imagePullPolicy }}
           securityContext:
             {{- toYaml .Values.global.initContainerSecurityContext | nindent 12 }}
+          {{- with .Values.beacon.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           command:
             - sh
             - -ac
