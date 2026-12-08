@@ -177,6 +177,16 @@ projects: {}
   #   # Env var name for the auth token (must exist in the secret)
   #   authTokenEnvVar: "NODECORE_AUTH_TOKEN"
   #
+  #   # Optional: full NodeCore auth section. It replaces the secretRef token auth.
+  #   # See https://github.com/drpcorg/nodecore/blob/main/docs/nodecore/03-auth.md
+  #   auth:
+  #     enabled: true
+  #     key-management:
+  #       - id: example-client
+  #         type: local
+  #         local:
+  #           key: "${EXAMPLE_CLIENT_KEY}"
+  #
   #   # Additional env vars
   #   env: []
   #   envFrom: []
