@@ -587,6 +587,30 @@
                   "items": { "type": "string" },
                   "title": "group-labels",
                   "type": "array"
+                },
+                "rate-limit": {
+                  "additionalProperties": false,
+                  "description": "Per-upstream rate limit; a request over it goes to the next upstream. See https://github.com/drpcorg/nodecore/blob/main/docs/nodecore/06-rate-limiting.md",
+                  "properties": {
+                    "rules": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "method": { "type": "string" },
+                          "pattern": { "type": "string" },
+                          "requests": { "minimum": 1, "type": "integer" },
+                          "period": { "type": "string" }
+                        },
+                        "required": ["requests", "period"],
+                        "type": "object"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    }
+                  },
+                  "required": ["rules"],
+                  "title": "rate-limit",
+                  "type": "object"
                 }
               },
               "required": ["id", "chain", "connectors"],
