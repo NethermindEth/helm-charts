@@ -259,6 +259,11 @@ projects: {}
   #       connectors:
   #         - type: json-rpc
   #           url: "https://eth-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}"
+  #       rate-limit:
+  #         rules:
+  #           - method: eth_call
+  #             requests: 100
+  #             period: 1s
   #     - id: public-eth
   #       chain: ethereum
   #       connectors:
