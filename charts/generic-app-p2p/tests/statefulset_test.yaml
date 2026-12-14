@@ -116,7 +116,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.template.spec.initContainers
-          value: 1
+          count: 1
       - equal:
           path: spec.template.spec.initContainers[0].name
           value: prepare-config
@@ -144,7 +144,7 @@ tests:
     asserts:
       - lengthEqual:
           path: spec.template.spec.initContainers
-          value: 2
+          count: 2
       - equal:
           path: spec.template.spec.initContainers[0].name
           value: init
