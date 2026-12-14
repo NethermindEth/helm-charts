@@ -24,17 +24,15 @@ nameOverride: "my-app"
 
 ### Init Containers or Sidecars
 
-The chart deploys a StatefulSet with a built-in discovery `init` container that
-resolves the node's external IP and P2P NodePort into `/shared/env` (when
-`p2p.enabled` is true). That container runs `/scripts/init.sh`, which is built
-from `initScript` plus `extraInitScript`. Use `extraInitScript` for small
-shell snippets that can run on the kubectl image with only `/scripts` and
-`/shared` mounted.
+The default `initContainers` includes a discovery `init` container that resolves
+the node's external IP and P2P NodePort into `/shared/env` (when `p2p.enabled`
+is true). It runs `/scripts/init.sh`, built from `initScript` plus
+`extraInitScript`. Use `extraInitScript` for small shell snippets on the kubectl
+image with only `/scripts` and `/shared` mounted.
 
-Additional init containers go under `initContainers`. The chart always keeps
-the discovery `init` and appends your entries after it (a duplicated
-`name: init` is ignored so Helm list overrides do not drop discovery). Use this
-when you need another image, extra volume mounts, or work that must run after
+To add more init containers, extend the `initContainers` list (include the
+chart's `init` entry if you still need discovery — Helm replaces lists). Use
+this when you need another image, extra volume mounts, or work after
 `/shared/env` exists.
 
 For scripts that should run in those extra containers—not inside discovery
@@ -55,6 +53,23 @@ extraCustomInitScripts:
     echo "EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}" >> /data/node.env
 
 initContainers:
+  - name: init
+    image: bitnamilegacy/kubectl:1.32
+    command: ["sh", "-c", "/scripts/init.sh"]
+    volumeMounts:
+      - name: scripts
+        mountPath: /scripts
+      - name: shared
+        mountPath: /shared
+    env:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+      - name: POD_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.name
   - name: prepare-config
     image: busybox
     command: ["sh", "-c", "/scripts/custom.sh"]
@@ -245,7 +260,7 @@ persistence:
 | initContainerSecurityContext.runAsGroup | int | `1000` |  |
 | initContainerSecurityContext.runAsNonRoot | bool | `true` |  |
 | initContainerSecurityContext.runAsUser | int | `1000` |  |
-| initContainers | list | `[{"command":["sh","-c","/scripts/init.sh"],"env":[{"name":"NODE_NAME","valueFrom":{"fieldRef":{"fieldPath":"spec.nodeName"}}},{"name":"POD_NAME","valueFrom":{"fieldRef":{"fieldPath":"metadata.name"}}}],"image":"bitnamilegacy/kubectl:1.32","name":"init","volumeMounts":[{"mountPath":"/scripts","name":"scripts"},{"mountPath":"/shared","name":"shared"}]}]` | Init containers. Chart always renders discovery `init`; other entries are appended (`name: init` is skipped to avoid duplicates). |
+| initContainers | list | `[{"command":["sh","-c","/scripts/init.sh"],"env":[{"name":"NODE_NAME","valueFrom":{"fieldRef":{"fieldPath":"spec.nodeName"}}},{"name":"POD_NAME","valueFrom":{"fieldRef":{"fieldPath":"metadata.name"}}}],"image":"bitnamilegacy/kubectl:1.32","name":"init","volumeMounts":[{"mountPath":"/scripts","name":"scripts"},{"mountPath":"/shared","name":"shared"}]}]` | Init containers |
 | initScript | string | `"#!/usr/bin/env bash\necho \"Starting init script for pod ${POD_NAME}...\"\ntouch /shared/env\n\necho \"Getting external node ip and port...\"\nEXTERNAL_NODE_IP=$(kubectl get node $NODE_NAME -o jsonpath='{.status.addresses[?(@.type==\"ExternalIP\")].address}')\nEXTERNAL_NODE_PORT=$(kubectl get services -l \"pod=${POD_NAME},type=p2p\" -o jsonpath='{.items[0].spec.ports[0].nodePort}')\n\nREPLICA_INDEX=$(echo $POD_NAME | awk -F'-' '{print $NF}')\n\necho \"REPLICA_INDEX=${REPLICA_INDEX}\"\necho \"EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}\"\necho \"EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}\"\n\necho \"export REPLICA_INDEX=${REPLICA_INDEX}\" >> /shared/env\necho \"export EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}\" >> /shared/env\necho \"export EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}\" >> /shared/env\n"` | InitScript for the pod (Used to get external node ip and port) |
 | livenessProbe | string | `nil` |  |
 | nameOverride | string | `""` |  |

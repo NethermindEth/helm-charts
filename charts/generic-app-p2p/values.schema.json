@@ -221,7 +221,7 @@
     },
     "initContainers": {
       "type": "array",
-      "description": "Init containers appended after the chart's discovery init (name init is skipped to avoid duplicates)",
+      "description": "Init containers",
       "items": {
         "type": "object"
       }

@@ -103,23 +103,6 @@ tests:
       - notExists:
           path: spec.template.spec.topologySpreadConstraints
 
-  - it: given user initContainers then chart discovery init is kept and user containers are appended
-    set:
-      initContainers:
-        - name: prepare-config
-          image: busybox
-          command: ["sh", "-c", "/scripts/custom.sh"]
-    asserts:
-      - equal:
-          path: spec.template.spec.initContainers[0].name
-          value: init
-      - equal:
-          path: spec.template.spec.initContainers[1].name
-          value: prepare-config
-      - equal:
-          path: spec.template.spec.initContainers[1].command
-          value: ["sh", "-c", "/scripts/custom.sh"]
-
   - it: given init containers then only those without resources get the default init container resources
     set:
       initContainerResources:
@@ -138,7 +121,7 @@ tests:
               cpu: 500m
     asserts:
       - equal:
-          path: spec.template.spec.initContainers[1].resources
+          path: spec.template.spec.initContainers[0].resources
           value:
             requests:
               cpu: 10m
@@ -146,7 +129,7 @@ tests:
             limits:
               memory: 32Mi
       - equal:
-          path: spec.template.spec.initContainers[2].resources
+          path: spec.template.spec.initContainers[1].resources
           value:
             requests:
               cpu: 500m
