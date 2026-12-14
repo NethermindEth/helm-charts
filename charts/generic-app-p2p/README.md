@@ -1,6 +1,6 @@
 # generic-app-p2p
 
-![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 2.3.0](https://img.shields.io/badge/Version-2.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for Kubernetes generic apps (P2P)
 
@@ -24,18 +24,48 @@ nameOverride: "my-app"
 
 ### Init Containers or Sidecars
 
+The chart deploys a StatefulSet with a built-in discovery `init` container that
+resolves the node's external IP and P2P NodePort into `/shared/env` (when
+`p2p.enabled` is true). That container runs `/scripts/init.sh`, which is built
+from `initScript` plus `extraInitScript`. Use `extraInitScript` for small
+shell snippets that can run on the kubectl image with only `/scripts` and
+`/shared` mounted.
+
+Additional init containers go under `initContainers`. The chart always keeps
+the discovery `init` and appends your entries after it (a duplicated
+`name: init` is ignored so Helm list overrides do not drop discovery). Use this
+when you need another image, extra volume mounts, or work that must run after
+`/shared/env` exists.
+
+For scripts that should run in those extra containers—not inside discovery
+`init`—set `extraCustomInitScripts`. Each map key is a filename under
+`/scripts/` (for example `/scripts/custom.sh`). Point the container `command`
+at that path. Sidecar containers use `extraContainers`.
+
 ```yaml
+# Runs on the discovery init container (kubectl), after initScript
+extraInitScript: |
+  echo "discovery finished"
+
+# Separate files for other init containers
+extraCustomInitScripts:
+  custom.sh: |
+    . /shared/env
+    echo "EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}" >> /data/node.env
+    echo "EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}" >> /data/node.env
+
 initContainers:
-  - name: my-init-container
+  - name: prepare-config
     image: busybox
-    command: ['sh', '-c', 'echo "Hello, World!"']
-    resources: {}
-      # limits:
-      #   cpu: 100m
-      #   memory: 128Mi
-      # requests:
-      #   cpu: 100m
-      #   memory: 128Mi
+    command: ["sh", "-c", "/scripts/custom.sh"]
+    volumeMounts:
+      - name: scripts
+        mountPath: /scripts
+      - name: shared
+        mountPath: /shared
+        readOnly: true
+      - name: data
+        mountPath: /data
 
 extraContainers:
   - name: my-sidecar
@@ -200,6 +230,7 @@ persistence:
 | envFrom | list | `[]` | envFrom configuration |
 | extraContainers | list | `[]` | Sidecar containers |
 | extraInitScript | string | `"exit 0\n"` | extraInitScript for running additional after the initScript commands |
+| extraCustomInitScripts | object | `{}` | Extra script files mounted at `/scripts/<filename>` for other init containers. Unlike extraInitScript, these do not run inside the chart's discovery init. |
 | fullnameOverride | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.repository | string | `"alpine"` |  |
@@ -214,7 +245,7 @@ persistence:
 | initContainerSecurityContext.runAsGroup | int | `1000` |  |
 | initContainerSecurityContext.runAsNonRoot | bool | `true` |  |
 | initContainerSecurityContext.runAsUser | int | `1000` |  |
-| initContainers | list | `[{"command":["sh","-c","/scripts/init.sh"],"env":[{"name":"NODE_NAME","valueFrom":{"fieldRef":{"fieldPath":"spec.nodeName"}}},{"name":"POD_NAME","valueFrom":{"fieldRef":{"fieldPath":"metadata.name"}}}],"image":"bitnamilegacy/kubectl:1.32","name":"init","volumeMounts":[{"mountPath":"/scripts","name":"scripts"},{"mountPath":"/shared","name":"shared"}]}]` | Init containers |
+| initContainers | list | `[{"command":["sh","-c","/scripts/init.sh"],"env":[{"name":"NODE_NAME","valueFrom":{"fieldRef":{"fieldPath":"spec.nodeName"}}},{"name":"POD_NAME","valueFrom":{"fieldRef":{"fieldPath":"metadata.name"}}}],"image":"bitnamilegacy/kubectl:1.32","name":"init","volumeMounts":[{"mountPath":"/scripts","name":"scripts"},{"mountPath":"/shared","name":"shared"}]}]` | Init containers. Chart always renders discovery `init`; other entries are appended (`name: init` is skipped to avoid duplicates). |
 | initScript | string | `"#!/usr/bin/env bash\necho \"Starting init script for pod ${POD_NAME}...\"\ntouch /shared/env\n\necho \"Getting external node ip and port...\"\nEXTERNAL_NODE_IP=$(kubectl get node $NODE_NAME -o jsonpath='{.status.addresses[?(@.type==\"ExternalIP\")].address}')\nEXTERNAL_NODE_PORT=$(kubectl get services -l \"pod=${POD_NAME},type=p2p\" -o jsonpath='{.items[0].spec.ports[0].nodePort}')\n\nREPLICA_INDEX=$(echo $POD_NAME | awk -F'-' '{print $NF}')\n\necho \"REPLICA_INDEX=${REPLICA_INDEX}\"\necho \"EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}\"\necho \"EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}\"\n\necho \"export REPLICA_INDEX=${REPLICA_INDEX}\" >> /shared/env\necho \"export EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}\" >> /shared/env\necho \"export EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}\" >> /shared/env\n"` | InitScript for the pod (Used to get external node ip and port) |
 | livenessProbe | string | `nil` |  |
 | nameOverride | string | `""` |  |

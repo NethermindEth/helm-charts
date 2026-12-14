@@ -89,7 +89,19 @@ initScript: |
 extraInitScript: |
   exit 0
 
+# -- Extra custom init script files mounted at /scripts/<filename> for other init containers
+# (e.g. prepare-config with command: ["sh", "-c", "/scripts/custom.sh"]).
+# Unlike extraInitScript, these do not run inside the chart's discovery init.
+extraCustomInitScripts: {}
+  # custom.sh: |
+  #   . /shared/env
+  #   echo "EXTERNAL_NODE_IP=${EXTERNAL_NODE_IP}" >> /data/node.env
+  #   echo "EXTERNAL_NODE_PORT=${EXTERNAL_NODE_PORT}" >> /data/node.env
+
 # -- Init containers
+# The chart always renders the discovery `init` container. Entries here are
+# appended after it; a duplicated name `init` is skipped so defaults and
+# legacy copies do not create two discovery containers.
 initContainers:
   - name: init
     image: bitnamilegacy/kubectl:1.32
@@ -108,16 +120,17 @@ initContainers:
         valueFrom:
           fieldRef:
             fieldPath: metadata.name
-  # - name: my-init-container
+  # - name: prepare-config
   #   image: busybox
-  #   command: ['sh', '-c', 'echo "Hello, World!"']
-  #   resources: {}
-  #     # limits:
-  #     #   cpu: 100m
-  #     #   memory: 128Mi
-  #     # requests:
-  #     #   cpu: 100m
-  #     #   memory: 128Mi
+  #   command: ["sh", "-c", "/scripts/custom.sh"]
+  #   volumeMounts:
+  #     - name: scripts
+  #       mountPath: /scripts
+  #     - name: shared
+  #       mountPath: /shared
+  #       readOnly: true
+  #     - name: data
+  #       mountPath: /data
 
 # -- Sidecar containers
 extraContainers: []
