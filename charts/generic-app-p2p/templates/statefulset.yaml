@@ -35,14 +35,26 @@ spec:
       serviceAccountName: {{ include "generic-app-p2p.serviceAccountName" . }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- $initContainers := list }}
+      {{- range $container := .Values.initContainers }}
+      {{- if or (ne $container.name "init") $.Values.p2p.enabled }}
+      {{- $initContainers = append $initContainers $container }}
+      {{- end }}
+      {{- end }}
+      {{- if $initContainers }}
       initContainers:
-        {{- range $container := .Values.initContainers }}
+        {{- range $container := $initContainers }}
         - securityContext:
             {{- toYaml $.Values.initContainerSecurityContext | nindent 12 }}
+          {{- if and $.Values.initContainerResources (not $container.resources) }}
+          resources:
+            {{- toYaml $.Values.initContainerResources | nindent 12 }}
+          {{- end }}
           {{- with $container }}
           {{- toYaml . | nindent 10 }}
           {{- end }}
         {{- end }}
+      {{- end }}
       containers:
         {{- with .Values.extraContainers }}
         {{- toYaml . | nindent 8 }}

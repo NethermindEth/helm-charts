@@ -1,0 +1,56 @@
+suite: configmap auth tests
+
+templates:
+  - configmap.yaml
+
+set:
+  projects:
+    demo:
+      upstreams:
+        - id: public-eth
+          chain: ethereum
+          connectors:
+            - type: json-rpc
+              url: https://ethereum-rpc.publicnode.com
+
+tests:
+  - it: renders the auth section that the project sets
+    set:
+      projects.demo.auth:
+        enabled: true
+        key-management:
+          - id: client
+            type: local
+            local:
+              key: "${CLIENT_KEY}"
+    asserts:
+      - matchRegex:
+          path: data["nodecore.yaml"]
+          pattern: "auth:\\n  enabled: true\\n  key-management:\\n  - id: client\\n    local:\\n      key: \\$\\{CLIENT_KEY\\}\\n    type: local\\n"
+      - notMatchRegex:
+          path: data["nodecore.yaml"]
+          pattern: "request-strategy"
+
+  - it: uses the project auth section over the secretRef token
+    set:
+      projects.demo.secretRef: demo-secret
+      projects.demo.auth:
+        enabled: true
+    asserts:
+      - notMatchRegex:
+          path: data["nodecore.yaml"]
+          pattern: "request-strategy"
+
+  - it: keeps the token auth when only secretRef is set
+    set:
+      projects.demo.secretRef: demo-secret
+    asserts:
+      - matchRegex:
+          path: data["nodecore.yaml"]
+          pattern: "value: \"\\$\\{NODECORE_AUTH_TOKEN\\}\""
+
+  - it: renders no auth section by default
+    asserts:
+      - notMatchRegex:
+          path: data["nodecore.yaml"]
+          pattern: "auth:"

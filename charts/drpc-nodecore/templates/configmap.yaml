@@ -12,7 +12,10 @@ data:
     server:
       port: 9090
       metrics-port: 9093
-    {{- if $projectConfig.secretRef }}
+    {{- if $projectConfig.auth }}
+    auth:
+      {{- toYaml $projectConfig.auth | nindent 6 }}
+    {{- else if $projectConfig.secretRef }}
     auth:
       enabled: true
       request-strategy:

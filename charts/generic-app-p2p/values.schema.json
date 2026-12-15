@@ -212,6 +212,13 @@
       "type": "string",
       "description": "Extra init script to run after the main initScript"
     },
+    "extraCustomInitScripts": {
+      "type": "object",
+      "description": "Extra script files mounted at /scripts/<filename> for other init containers",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "initContainers": {
       "type": "array",
       "description": "Init containers",
@@ -751,6 +758,10 @@
     "initContainerSecurityContext": {
       "type": "object",
       "description": "Security context applied to all init containers"
+    },
+    "initContainerResources": {
+      "type": "object",
+      "description": "Default resources for init containers that do not set their own resources"
     }
   }
 }

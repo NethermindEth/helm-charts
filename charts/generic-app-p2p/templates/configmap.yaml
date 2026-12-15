@@ -29,3 +29,7 @@ data:
     {{ .Values.initScript | nindent 4 }}
     {{- end }}
     {{ .Values.extraInitScript | nindent 4 }}
+  {{- range $name, $content := .Values.extraCustomInitScripts }}
+  {{ $name }}: |
+    {{- $content | nindent 4 }}
+  {{- end }}

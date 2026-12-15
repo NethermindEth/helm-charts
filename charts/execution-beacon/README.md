@@ -1,7 +1,7 @@
 
 # execution-beacon
 
-![Version: 4.3.0](https://img.shields.io/badge/Version-4.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 4.5.1](https://img.shields.io/badge/Version-4.5.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 A Helm chart for deploying Ethereum execution and consensus clients
 
@@ -77,6 +77,12 @@ A Helm chart for deploying Ethereum execution and consensus clients
 | beacon.persistence.storageClassName | string | `""` |  |
 | beacon.preExecScript | string | `""` |  |
 | beacon.proposerOnly | bool | `false` |  |
+| beacon.readinessProbe.enabled | bool | `true` |  |
+| beacon.readinessProbe.failureThreshold | int | `3` |  |
+| beacon.readinessProbe.initialDelaySeconds | int | `10` |  |
+| beacon.readinessProbe.periodSeconds | int | `10` |  |
+| beacon.readinessProbe.successThreshold | int | `1` |  |
+| beacon.readinessProbe.timeoutSeconds | int | `5` |  |
 | beacon.resources | object | `{}` |  |
 | beacon.restApi.corsOrigins[0] | string | `"*"` |  |
 | beacon.restApi.enabled | bool | `true` |  |
@@ -127,6 +133,9 @@ A Helm chart for deploying Ethereum execution and consensus clients
 | ethsider.readinessProbe.successThreshold | int | `3` |  |
 | ethsider.readinessProbe.timeoutSeconds | int | `3` |  |
 | ethsider.repository | string | `"nethermindeth/ethsider"` |  |
+| ethsider.resources.limits.memory | string | `"64Mi"` |  |
+| ethsider.resources.requests.cpu | string | `"10m"` |  |
+| ethsider.resources.requests.memory | string | `"64Mi"` |  |
 | ethsider.tag | string | `"v2.2.0"` |  |
 | execution.archive | bool | `false` |  |
 | execution.client | string | `"nethermind"` |  |
@@ -180,6 +189,12 @@ A Helm chart for deploying Ethereum execution and consensus clients
 | execution.persistence.size | string | `"100Gi"` |  |
 | execution.persistence.storageClassName | string | `""` |  |
 | execution.privateApiAddr | string | `"127.0.0.1:9090"` |  |
+| execution.readinessProbe.enabled | bool | `true` |  |
+| execution.readinessProbe.failureThreshold | int | `3` |  |
+| execution.readinessProbe.initialDelaySeconds | int | `10` |  |
+| execution.readinessProbe.periodSeconds | int | `10` |  |
+| execution.readinessProbe.successThreshold | int | `1` |  |
+| execution.readinessProbe.timeoutSeconds | int | `5` |  |
 | execution.resources | object | `{}` |  |
 | execution.snapshot.enabled | bool | `false` |  |
 | execution.snapshot.extraFlags | list | `[]` |  |
@@ -219,6 +234,9 @@ A Helm chart for deploying Ethereum execution and consensus clients
 | imagePullSecrets | list | `[]` |  |
 | initImage.pullPolicy | string | `"IfNotPresent"` |  |
 | initImage.repository | string | `"bitnamilegacy/kubectl"` |  |
+| initImage.resources.limits.memory | string | `"256Mi"` |  |
+| initImage.resources.requests.cpu | string | `"50m"` |  |
+| initImage.resources.requests.memory | string | `"256Mi"` |  |
 | initImage.tag | string | `"1.33.4"` |  |
 | metrics.annotations | object | `{}` |  |
 | metrics.enabled | bool | `true` |  |

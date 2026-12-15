@@ -102,3 +102,83 @@ tests:
     asserts:
       - notExists:
           path: spec.template.spec.topologySpreadConstraints
+
+  - it: given p2p disabled then discovery init is omitted but other init containers still render
+    set:
+      p2p:
+        enabled: false
+      initContainers:
+        - name: init
+          image: bitnamilegacy/kubectl:1.32
+        - name: prepare-config
+          image: busybox
+          command: ["sh", "-c", "/scripts/custom.sh"]
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.initContainers
+          count: 1
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: prepare-config
+
+  - it: given p2p disabled and only discovery init then initContainers is omitted
+    set:
+      p2p:
+        enabled: false
+      initContainers:
+        - name: init
+          image: bitnamilegacy/kubectl:1.32
+    asserts:
+      - notExists:
+          path: spec.template.spec.initContainers
+
+  - it: given p2p enabled then discovery init and other init containers both render
+    set:
+      p2p:
+        enabled: true
+      initContainers:
+        - name: init
+          image: bitnamilegacy/kubectl:1.32
+        - name: prepare-config
+          image: busybox
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.initContainers
+          count: 2
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: init
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: prepare-config
+
+  - it: given init containers then only those without resources get the default init container resources
+    set:
+      initContainerResources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi
+      initContainers:
+        - name: no-resources
+          image: busybox
+        - name: own-resources
+          image: busybox
+          resources:
+            requests:
+              cpu: 500m
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].resources
+          value:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 32Mi
+      - equal:
+          path: spec.template.spec.initContainers[1].resources
+          value:
+            requests:
+              cpu: 500m

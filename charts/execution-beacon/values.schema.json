@@ -1717,6 +1717,12 @@
           "title": "proposerOnly",
           "type": "boolean"
         },
+        "readinessProbe": {
+          "$ref": "#/definitions/probe",
+          "description": "Readiness probe for the beacon container. Without a handler, calls GET /eth/v1/node/health on the http-beacon port",
+          "title": "readinessProbe",
+          "type": "object"
+        },
         "resources": {
           "$ref": "#/definitions/containerResources",
           "title": "resources",
@@ -2007,6 +2013,12 @@
           "default": "nethermindeth/ethsider",
           "title": "repository",
           "type": "string"
+        },
+        "resources": {
+          "$ref": "#/definitions/containerResources",
+          "description": "Resources for the ethsider sidecar container",
+          "title": "resources",
+          "type": "object"
         },
         "tag": {
           "default": "v2.2.0",
@@ -2473,6 +2485,12 @@
           "title": "privateApiAddr",
           "type": "string"
         },
+        "readinessProbe": {
+          "$ref": "#/definitions/probe",
+          "description": "Readiness probe for the execution container. Without a handler, opens a TCP connection to the jsonrpc-exec port",
+          "title": "readinessProbe",
+          "type": "object"
+        },
         "resources": {
           "$ref": "#/definitions/containerResources",
           "title": "resources",
@@ -2887,6 +2905,12 @@
           "default": "bitnamilegacy/kubectl",
           "title": "repository",
           "type": "string"
+        },
+        "resources": {
+          "$ref": "#/definitions/containerResources",
+          "description": "Resources for the init container that uses this image",
+          "title": "resources",
+          "type": "object"
         },
         "tag": {
           "default": "1.33.4",
