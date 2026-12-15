@@ -212,6 +212,13 @@
       "type": "string",
       "description": "Extra init script to run after the main initScript"
     },
+    "extraCustomInitScripts": {
+      "type": "object",
+      "description": "Extra script files mounted at /scripts/<filename> for other init containers",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "initContainers": {
       "type": "array",
       "description": "Init containers",

@@ -1,0 +1,43 @@
+suite: scripts configmap tests
+
+release:
+  name: some-release
+
+set:
+  nameOverride: some-name
+
+templates:
+  - configmap.yaml
+
+tests:
+  - it: given extraCustomInitScripts then scripts configmap includes custom.sh alongside init.sh
+    set:
+      extraCustomInitScripts:
+        custom.sh: |
+          . /shared/env
+          echo ok
+    documentSelector:
+      path: metadata.name
+      value: some-release-some-name-scripts
+    asserts:
+      - isNotEmpty:
+          path: data["init.sh"]
+      - equal:
+          path: data["custom.sh"]
+          value: |
+            . /shared/env
+            echo ok
+
+  - it: given extraInitScript then it remains part of init.sh
+    set:
+      p2p:
+        enabled: true
+      extraInitScript: |
+        echo from-extra
+    documentSelector:
+      path: metadata.name
+      value: some-release-some-name-scripts
+    asserts:
+      - matchRegex:
+          path: data["init.sh"]
+          pattern: from-extra
