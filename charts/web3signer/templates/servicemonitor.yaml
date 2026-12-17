@@ -38,4 +38,5 @@ spec:
   selector:
     matchLabels:
       {{- include "common.labels.matchLabels" . | nindent 6 }}
+      {{- include "web3signer.mainServiceLabels" . | nindent 6 }}
 {{- end }}

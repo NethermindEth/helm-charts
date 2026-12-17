@@ -60,3 +60,11 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Only the main Service has these labels. The ServiceMonitor selects them,
+so Prometheus scrapes each pod one time and not also through the headless Service.
+*/}}
+{{- define "web3signer.mainServiceLabels" -}}
+web3signer/service: main
+{{- end }}
