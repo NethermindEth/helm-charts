@@ -5353,6 +5353,30 @@ entries:
   vouch:
   - apiVersion: v2
     appVersion: 1.11.1
+    created: "2026-12-17T20:07:48.989987988Z"
+    dependencies:
+    - name: common
+      repository: file://../common
+      version: 1.0.0
+    description: A Helm chart for installing and configuring Vouch validator client
+      for large scale ETH staking infrastructure on top of the Kubernetes
+    digest: 5be4a151069cded7d3921b435d29d3ae741b81d6ffd0abc087517124cbfda1e6
+    home: https://nethermind.io
+    keywords:
+    - ethereum
+    - blockchain
+    - validator
+    maintainers:
+    - name: matilote
+    - name: aivarasko
+    - name: adriantpaez
+    name: vouch
+    type: application
+    urls:
+    - https://github.com/NethermindEth/helm-charts/releases/download/vouch-0.3.1/vouch-0.3.1.tgz
+    version: 0.3.1
+  - apiVersion: v2
+    appVersion: 1.11.1
     created: "2026-07-03T16:51:12.69987412Z"
     dependencies:
     - name: common
@@ -5866,4 +5890,4 @@ entries:
     urls:
     - https://github.com/NethermindEth/helm-charts/releases/download/web3signer-1.0.0/web3signer-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-17T16:44:09.225328839Z"
+generated: "2026-12-17T20:07:48.99045155Z"
