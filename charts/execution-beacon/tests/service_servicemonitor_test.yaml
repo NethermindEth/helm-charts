@@ -1,0 +1,71 @@
+suite: service and servicemonitor tests
+
+set:
+  fullnameOverride: some-full-name
+  execution:
+    metrics:
+      serviceMonitor:
+        enabled: true
+  beacon:
+    metrics:
+      serviceMonitor:
+        enabled: true
+
+templates:
+  - service.yaml
+  - servicemonitor.yaml
+
+tests:
+  - it: given the main service enabled then both servicemonitors should select the main service label
+    template: servicemonitor.yaml
+    set:
+      service:
+        enabled: true
+    asserts:
+      - equal:
+          path: .spec.selector.matchLabels["execution-beacon/service"]
+          value: main
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-execution
+      - equal:
+          path: .spec.selector.matchLabels["execution-beacon/service"]
+          value: main
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-beacon
+
+  - it: given the main service enabled then only the main service should carry the main service label
+    template: service.yaml
+    set:
+      service:
+        enabled: true
+    asserts:
+      - equal:
+          path: .metadata.labels["execution-beacon/service"]
+          value: main
+        documentSelector:
+          path: metadata.name
+          value: some-full-name
+      - notExists:
+          path: .metadata.labels["execution-beacon/service"]
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-headless
+
+  - it: given the main service disabled then the servicemonitors should not require the main service label so the headless service is still scraped
+    template: servicemonitor.yaml
+    set:
+      service:
+        enabled: false
+    asserts:
+      - notExists:
+          path: .spec.selector.matchLabels["execution-beacon/service"]
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-execution
+      - notExists:
+          path: .spec.selector.matchLabels["execution-beacon/service"]
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-beacon

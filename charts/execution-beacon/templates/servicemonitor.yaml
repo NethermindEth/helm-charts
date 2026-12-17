@@ -43,6 +43,9 @@ spec:
   selector:
     matchLabels:
       {{- include "common.labels.matchLabels" . | nindent 6 }}
+      {{- if .Values.service.enabled }}
+      {{- include "execution-beacon.mainServiceLabels" . | nindent 6 }}
+      {{- end }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -83,4 +86,7 @@ spec:
   selector:
     matchLabels:
       {{- include "common.labels.matchLabels" . | nindent 6 }}
+      {{- if .Values.service.enabled }}
+      {{- include "execution-beacon.mainServiceLabels" . | nindent 6 }}
+      {{- end }}
 {{- end }}
