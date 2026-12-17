@@ -53,6 +53,14 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Only the main Service has these labels. The ServiceMonitor selects them,
+so Prometheus scrapes each pod one time and not also through the headless Service.
+*/}}
+{{- define "generic-app.mainServiceLabels" -}}
+generic-app/service: main
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "generic-app.serviceAccountName" -}}
