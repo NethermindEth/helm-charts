@@ -1689,6 +1689,38 @@ entries:
     version: 0.1.0
   execution-beacon:
   - apiVersion: v2
+    created: "2026-12-17T16:44:09.22472253Z"
+    dependencies:
+    - name: common
+      repository: file://../common
+      version: 1.0.0
+    description: A Helm chart for deploying Ethereum execution and consensus clients
+    digest: 64819e0b10df2898106fc0679d8bc01adaf097a687503ee7d44364130484a9e3
+    home: https://www.ethereum.org/
+    keywords:
+    - ethereum
+    - blockchain
+    - nethermind
+    - prysm
+    - reth
+    - lighthouse
+    - nimbus
+    - lodestar
+    - erigon
+    - teku
+    - besu
+    - p2p
+    - taiko
+    maintainers:
+    - name: 0xDones
+    - name: matilote
+    - name: aivarasko
+    name: execution-beacon
+    type: application
+    urls:
+    - https://github.com/NethermindEth/helm-charts/releases/download/execution-beacon-4.5.2/execution-beacon-4.5.2.tgz
+    version: 4.5.2
+  - apiVersion: v2
     created: "2026-12-01T16:16:14.001081045Z"
     dependencies:
     - name: common
@@ -5834,4 +5866,4 @@ entries:
     urls:
     - https://github.com/NethermindEth/helm-charts/releases/download/web3signer-1.0.0/web3signer-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-17T16:21:04.089303913Z"
+generated: "2026-12-17T16:44:09.225328839Z"
