@@ -5501,6 +5501,29 @@ entries:
   web3signer:
   - apiVersion: v2
     appVersion: 25.9.1
+    created: "2026-12-17T20:09:37.786427729Z"
+    dependencies:
+    - name: common
+      repository: file://../common
+      version: 1.0.0
+    description: A Helm chart for Web3Signer
+    digest: 6d8a2406d4d76faae76854d8ff21c03c74322faa1ed3cc9cc67423dd24fda701
+    keywords:
+    - web3signer
+    - ethereum
+    - blockchain
+    - slashing
+    - database
+    maintainers:
+    - name: aivarasko
+    - name: matilote
+    name: web3signer
+    type: application
+    urls:
+    - https://github.com/NethermindEth/helm-charts/releases/download/web3signer-2.0.2/web3signer-2.0.2.tgz
+    version: 2.0.2
+  - apiVersion: v2
+    appVersion: 25.9.1
     created: "2026-10-20T08:57:18.069984632Z"
     dependencies:
     - name: common
@@ -5890,4 +5913,4 @@ entries:
     urls:
     - https://github.com/NethermindEth/helm-charts/releases/download/web3signer-1.0.0/web3signer-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-17T20:07:48.99045155Z"
+generated: "2026-12-17T20:09:37.786945484Z"
