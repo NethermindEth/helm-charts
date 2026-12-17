@@ -4,6 +4,7 @@ metadata:
   name: {{ include "web3signer.fullname" . }}
   labels:
     {{- include "web3signer.labels" . | nindent 4 }}
+    {{- include "web3signer.mainServiceLabels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
