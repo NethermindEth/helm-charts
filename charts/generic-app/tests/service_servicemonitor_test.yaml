@@ -1,0 +1,39 @@
+suite: service and servicemonitor tests
+
+set:
+  fullnameOverride: some-full-name
+  statefulSet:
+    enabled: true
+  service:
+    ports:
+      - name: metrics
+        port: 9090
+        protocol: TCP
+  serviceMonitor:
+    enabled: true
+
+templates:
+  - service.yaml
+  - servicemonitor.yaml
+
+tests:
+  - it: given serviceMonitor enabled then the selector should include the main service label
+    template: servicemonitor.yaml
+    asserts:
+      - equal:
+          path: .spec.selector.matchLabels["generic-app/service"]
+          value: main
+  - it: given a statefulSet then only the main service should carry the main service label
+    template: service.yaml
+    asserts:
+      - equal:
+          path: .metadata.labels["generic-app/service"]
+          value: main
+        documentSelector:
+          path: metadata.name
+          value: some-full-name
+      - notExists:
+          path: .metadata.labels["generic-app/service"]
+        documentSelector:
+          path: metadata.name
+          value: some-full-name-headless

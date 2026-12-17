@@ -5,6 +5,7 @@ metadata:
   name: {{ include "generic-app.fullname" . }}
   labels:
     {{- include "generic-app.labels" . | nindent 4 }}
+    {{- include "generic-app.mainServiceLabels" . | nindent 4 }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
