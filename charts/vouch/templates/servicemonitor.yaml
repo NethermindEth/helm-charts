@@ -38,4 +38,5 @@ spec:
   selector:
     matchLabels:
       {{- include "common.labels.matchLabels" . | nindent 6 }}
+      {{- include "vouch.mainServiceLabels" . | nindent 6 }}
 {{- end }}
