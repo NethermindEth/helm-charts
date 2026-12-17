@@ -45,6 +45,7 @@ spec:
   selector:
     matchLabels:
       {{- include "generic-app.selectorLabels" . | nindent 6 }}
+      {{- include "generic-app.mainServiceLabels" . | nindent 6 }}
   namespaceSelector:
     matchNames:
       - {{ .Release.Namespace }}
