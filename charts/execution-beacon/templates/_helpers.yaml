@@ -119,3 +119,11 @@ podAntiAffinity:
 {{- fail "Invalid beacon client specified" -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+Only the main Service has these labels. The ServiceMonitors select them,
+so Prometheus scrapes each pod one time and not also through the headless Service.
+*/}}
+{{- define "execution-beacon.mainServiceLabels" -}}
+execution-beacon/service: main
+{{- end }}

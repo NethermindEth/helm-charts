@@ -10,6 +10,7 @@ metadata:
     type: api
     execution: {{ .Values.execution.client }}
     beacon: {{ .Values.beacon.client }}
+    {{- include "execution-beacon.mainServiceLabels" . | nindent 4 }}
   {{- with .Values.service.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
